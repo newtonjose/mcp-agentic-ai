@@ -38,7 +38,7 @@ Run inside `mcp-server-examples/open-meteo-weather/`:
 ```bash
 uv run ruff format --check .
 uv run ruff check .
-uv run mypy src tests
+uv run mypy open_meteo_weather tests
 uv run pytest --cov
 uv run pip-audit
 ```
@@ -59,7 +59,7 @@ uv run open-meteo-weather --transport stdio --workers 4
 Or inspect interactively with MCP Inspector:
 
 ```bash
-uv run mcp dev src/open-meteo-weather/server.py
+uv run mcp dev open_meteo_weather/open-meteo-weather/server.py
 ```
 
 Validate:

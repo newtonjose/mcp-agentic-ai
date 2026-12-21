@@ -5,7 +5,7 @@ import os
 import sys
 from collections.abc import Sequence
 
-from open_meteo_weather.errors import WeatherServiceError
+from open_meteo_weather.errors import WeatherServiceError, ErrorCode
 from open_meteo_weather.logging_config import configure_logging
 from open_meteo_weather.runtime import TransportMode, assert_free_threaded
 from open_meteo_weather.server import create_server

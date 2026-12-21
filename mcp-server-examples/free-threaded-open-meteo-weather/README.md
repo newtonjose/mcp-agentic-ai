@@ -1,6 +1,6 @@
 # Weather MCP Server Powered by the Open-Meteo API
 
-Hardened Python MCP server for the [Open-Meteo API](https://open-meteo.com/en/docs), migrated to a `src/` layout using the **event-loop-per-thread `asyncio` pattern** on **free-threaded Python `3.14t+`** (inspired by Quansight Labs' [*Scaling asyncio on Free-Threaded Python*](https://labs.quansight.org/blog/scaling-asyncio-on-free-threaded-python)).
+Hardened Python MCP server for the [Open-Meteo API](https://open-meteo.com/en/docs), migrated to a `open_meteo_weather` layout using the **event-loop-per-thread `asyncio` pattern** on **free-threaded Python `3.14t+`** (inspired by Quansight Labs' [*Scaling asyncio on Free-Threaded Python*](https://labs.quansight.org/blog/scaling-asyncio-on-free-threaded-python)).
 
 ## Requirements
 
@@ -38,7 +38,7 @@ uv run open-meteo-weather --transport streamable-http --host 127.0.0.1 --port 80
 ### MCP Inspector
 
 ```bash
-uv run mcp dev src/open-meteo-weather/server.py
+uv run mcp dev open_meteo_weather/server.py
 ```
 
 ## Available Tools & Resources
@@ -53,7 +53,7 @@ uv run mcp dev src/open-meteo-weather/server.py
 ```bash
 uv run ruff format --check .
 uv run ruff check .
-uv run mypy src/open-meteo-weather tests
+uv run mypy open_meteo_weather/open-meteo-weather tests
 uv run pytest --cov
 uv run pip-audit
 ```
@@ -63,26 +63,4 @@ uv run pip-audit
 ```bash
 uv run python scripts/bench_loops.py --workers 1 --requests 200
 uv run python scripts/bench_loops.py --workers 4 --requests 200
-```
-
-## Claude Desktop Configuration
-
-```json
-{
-  "mcpServers": {
-    "weather": {
-      "command": "/absolute/path/to/uv",
-      "args": [
-        "run",
-        "--directory",
-        "/absolute/path/to/mcp-server-examples/open-meteo-weather",
-        "open-meteo-weather",
-        "--transport",
-        "stdio",
-        "--workers",
-        "4"
-      ]
-    }
-  }
-}
 ```

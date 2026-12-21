@@ -147,3 +147,6 @@ def create_server(
         return json.dumps(info.model_dump(), sort_keys=True)
 
     return mcp
+
+
+server = create_server()

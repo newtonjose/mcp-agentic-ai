@@ -1,2 +1,0 @@
-[console_scripts]
-open-meteo-weather = open_meteo_weather.__main__:main

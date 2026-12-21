@@ -38,7 +38,7 @@ uv run open-meteo-weather --transport streamable-http --host 127.0.0.1 --port 80
 ### MCP Inspector
 
 ```bash
-uv run mcp dev src/open-meteo-weather/server.py
+uv run mcp dev open_meteo_weather/open-meteo-weather/server.py
 ```
 
 ## Available Tools & Resources
@@ -53,7 +53,7 @@ uv run mcp dev src/open-meteo-weather/server.py
 ```bash
 uv run ruff format --check .
 uv run ruff check .
-uv run mypy src/open-meteo-weather tests
+uv run mypy open_meteo_weather/open-meteo-weather tests
 uv run pytest --cov
 uv run pip-audit
 ```
