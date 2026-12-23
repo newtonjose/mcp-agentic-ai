@@ -1,0 +1,57 @@
+[project]
+name = "open-meteo-weather"
+version = "0.2.0"
+description = "Hardened Open-Meteo Weather MCP server using event-loop-per-thread asyncio on free-threaded Python"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "mcp[cli]>=2.0,<3",
+]
+
+[project.scripts]
+open-meteo-weather = "open_meteo_weather.__main__:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15",
+    "pip-audit>=2.9",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.11",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { open_meteo_weather = "open_meteo_weather" }
+packages = ["open_meteo_weather"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["open_meteo_weather", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "T20", "S", "BLE", "ARG", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# Literal directory name open_meteo_weather/open-meteo-weather/ is explicitly requested;
+# setuptools maps it to importable package name open_meteo_weather.
+"open_meteo_weather/*.py" = ["N999"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+disallow_any_explicit = true
+ignore_missing_imports = false
+explicit_package_bases = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers --strict-config --tb=short"
+filterwarnings = ["error"]

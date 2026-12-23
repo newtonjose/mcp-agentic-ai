@@ -1,89 +1,88 @@
 # Weather MCP Server Powered by the Open-Meteo API
 
-This MCP server interfaces with the [Open-Meteo API](https://open-meteo.com/en/docs) and offers tools to fetch current weather conditions and weather forecasts for any location worldwide.
+Hardened Python MCP server for the [Open-Meteo API](https://open-meteo.com/en/docs), migrated to a `src/` layout using the **event-loop-per-thread `asyncio` pattern** on **free-threaded Python `3.14t+`** (inspired by Quansight Labs' [*Scaling asyncio on Free-Threaded Python*](https://labs.quansight.org/blog/scaling-asyncio-on-free-threaded-python)).
 
 ## Requirements
 
-- [Claude.ai account](https://claude.ai) (MCP support is available for all account types)
-- [Claude Desktop app](https://claude.ai/download), available for macOS and Windows
-- [uv](https://docs.astral.sh/uv/):
-   - macOS via Homebrew:
-   ```bash
-   brew install uv
-   ```
-   - Windows via WinGet:
-   ```bash
-   winget install --id=astral-sh.uv  -e
-   ```
-- A code editor like [Visual Studio Code](https://code.visualstudio.com/) 
+- [uv](https://docs.astral.sh/uv/)
+- **Free-threaded Python `3.14t+`** (`sys._is_gil_enabled() is False` is enforced at startup after importing dependencies)
 
-## Installation
+## Setup
 
 ```bash
-uv run
+uv python install 3.14t
+uv python pin 3.14t
+uv sync --python 3.14t --all-groups
 ```
 
-## Development
+Verify free-threaded mode:
 
-1. Start the virtual environment
-   ```bash
-   source .venv/bin/activate
-   ```
+```bash
+uv run python -c "import sys; print(sys.version); print('gil_enabled=', sys._is_gil_enabled())"
+```
 
-   NOTE: To stop the virtual environment:
-   ```bash
-   deactivate
-   ```
+## Running the Server
 
-2. Run MCP server in dev mode with the [MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+### `stdio` transport (default)
 
-   ```bash
-   mcp dev server.py
-   ```
+```bash
+uv run open-meteo-weather --transport stdio --workers 4
+```
 
-## Run MCP server in Claude Desktop
+### `streamable-http` transport (loopback-only default)
 
-1. Open `claude_desktop_config.js` in an editor:
- 
-   File location:
-   - MacOS / Linux `~/Library/Application/Support/Claude/claude_desktop_config.json`
-   - Windows `AppData\Claude\claude_desktop_config.json`
+```bash
+uv run open-meteo-weather --transport streamable-http --host 127.0.0.1 --port 8000 --workers 4
+```
 
-2. Find the full path to `uv`:
-  
-   - MacOS / Linux:
-   ```bash
-   which uv
-   ```
-   - Windows:
-   ```bash
-   where uv
-   ```
-2. In `claude_desktop_config.js`
+### MCP Inspector
 
-   ```json
-   {
-      "mcpServers": {
-        "weather": {
-          "command": "/absolute/path/to/uv",
-          "args": [
-            "run",
-            "--with",
-            "mcp[cli]",
-            "mcp",
-            "run",
-            "/absolute/path/to/open-meteo-weather/server.py"
-          ]
-        }
-      }
-   }
-   ```
-7. Reboot Claude Desktop and use a prompt that will trigger your MCP.
+```bash
+uv run mcp dev open_meteo_weather/open-meteo-weather/server.py
+```
 
-## Usage
-In Claude Desktop:
+## Available Tools & Resources
 
-- request current weather information for a specified location
-- request a weather forecast for a specified location and time
-- ask if it's going to rain tomorrow
-- ask if you need to put on sunscreen if you're going for a walk later
+- **`get_current_weather(latitude, longitude)`** — validated `CurrentWeather` snapshot.
+- **`get_forecast(latitude, longitude, forecast_days=7)`** — validated `ForecastResponse` (`1..16` days).
+- **`get_batch_forecast(locations, forecast_days=7)`** — bounded concurrent fan-out (`1..50` locations) across per-thread event loops with partial-failure isolation and aggregate stats (`BatchForecastSummary`).
+- **`weather://runtime`** — read-only runtime diagnostic resource (`python_version`, `gil_enabled`, `free_threaded_active`, `worker_count`, `transport`).
+
+## Verification Gates (Offline)
+
+```bash
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy open_meteo_weather/open-meteo-weather tests
+uv run pytest --cov
+uv run pip-audit
+```
+
+## Offline Multi-Loop Benchmark
+
+```bash
+uv run python scripts/bench_loops.py --workers 1 --requests 200
+uv run python scripts/bench_loops.py --workers 4 --requests 200
+```
+
+## Claude Desktop Configuration
+
+```json
+{
+  "mcpServers": {
+    "weather": {
+      "command": "/absolute/path/to/uv",
+      "args": [
+        "run",
+        "--directory",
+        "/absolute/path/to/mcp-server-examples/open-meteo-weather",
+        "open-meteo-weather",
+        "--transport",
+        "stdio",
+        "--workers",
+        "4"
+      ]
+    }
+  }
+}
+```
